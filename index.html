@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ukubona LLC — Roundtable: The Pentadic Attractor</title>
+<link rel="icon" href="https://abikesa.github.io/favicon.ico" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FAF7F2; --bg-raised: #F1ECE2; --bg-card: #FFFFFF;
+    --ink: #1B1A1E; --ink-soft: #5B5750; --muted: #8A8478;
+    --line: rgba(27,26,30,0.12);
+    --amber: #B9822F; --violet: #6C4F8C; --rose: #B5495B;
+    --shadow: 0 20px 50px -28px rgba(27,26,30,0.28);
+  }
+  html[data-theme="dark"]{
+    --bg: #131019; --bg-raised: #1C1826; --bg-card: #1F1B2A;
+    --ink: #F1ECE4; --ink-soft: #C9C2B8; --muted: #8B84A0;
+    --line: rgba(241,236,228,0.12);
+    --amber: #E8B54D; --violet: #A688D6; --rose: #E6798E;
+    --shadow: 0 20px 50px -28px rgba(0,0,0,0.6);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg); color: var(--ink); font-family:'DM Sans', sans-serif;
+    transition: background 0.4s ease, color 0.4s ease; min-height:100vh;
+  }
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.03; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 1.3rem clamp(1.2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top:0; z-index:20; background: var(--bg);
+  }
+  .brand{ display:flex; align-items:center; gap:0.7rem; }
+  .brand svg{ width:26px; height:26px; animation: spin 40s linear infinite; }
+  @media (prefers-reduced-motion: reduce){ .brand svg{ animation:none; } }
+  @keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  .brand .word{ font-family:'DM Serif Display', serif; font-size:1.15rem; }
+  .brand .word em{ font-style:italic; color:var(--violet); }
+
+  button.toggle{
+    appearance:none; border:1px solid var(--line); background: var(--bg-raised); color: var(--ink);
+    font-family:'DM Mono', monospace; font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase;
+    padding:0.5rem 0.85rem; border-radius:999px; cursor:pointer; display:flex; align-items:center; gap:0.5rem;
+    transition: border-color 0.3s ease, transform 0.15s ease;
+  }
+  button.toggle:hover{ border-color: var(--amber); transform: translateY(-1px); }
+  button.toggle:focus-visible{ outline:2px solid var(--violet); outline-offset:3px; }
+  .dot-mode{ width:7px; height:7px; border-radius:50%; background: var(--amber); }
+
+  .titleblock{
+    padding: 3rem clamp(1.2rem, 5vw, 3rem) 1.5rem;
+    max-width: 62rem; margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+  .eyebrow{
+    font-family:'DM Mono', monospace; font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase;
+    color: var(--muted); margin-bottom:0.8rem;
+  }
+  h1{
+    font-family:'DM Serif Display', serif; font-weight:400;
+    font-size: clamp(2rem, 4.5vw, 3.1rem); line-height:1.08; margin:0 0 0.9rem;
+  }
+  h1 em{ font-style:italic; color: var(--rose); }
+  .subhead{ color: var(--ink-soft); font-size:1.02rem; line-height:1.65; max-width: 48rem; margin:0; }
+
+  nav.tabs{
+    position: sticky; top: 65px; z-index: 15; background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    display:flex; gap: 0.2rem; overflow-x:auto;
+    padding: 0 clamp(1.2rem, 5vw, 3rem);
+    max-width: 62rem; margin: 0 auto;
+  }
+  nav.tabs button{
+    appearance:none; background:none; border:none; cursor:pointer;
+    font-family:'DM Mono', monospace; font-size:0.75rem; letter-spacing:0.08em; text-transform:uppercase;
+    color: var(--muted); padding: 0.95rem 1.1rem; white-space:nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+  nav.tabs button:hover{ color: var(--ink); }
+  nav.tabs button.active{ color: var(--ink); border-bottom-color: var(--src-color, var(--amber)); }
+  nav.tabs button:focus-visible{ outline: 2px solid var(--violet); outline-offset: 2px; }
+
+  main{
+    max-width: 62rem; margin: 0 auto; padding: 2.4rem clamp(1.2rem, 5vw, 3rem) 6rem;
+    position: relative; z-index: 1;
+  }
+  .panel{ display:none; animation: fade 0.35s ease; }
+  .panel.active{ display:block; }
+  @keyframes fade{ from{ opacity:0; transform: translateY(6px);} to{ opacity:1; transform:none; } }
+
+  .source-tag{
+    display:inline-flex; align-items:center; gap:0.5rem;
+    font-family:'DM Mono', monospace; font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase;
+    color: var(--src-color); padding: 0.35rem 0.75rem; border:1px solid var(--src-color);
+    border-radius: 999px; margin-bottom: 1.6rem;
+  }
+  .source-tag .sw{ width:7px; height:7px; border-radius:50%; background: var(--src-color); }
+
+  .card{
+    background: var(--bg-card); border:1px solid var(--line); border-radius: 14px;
+    padding: 1.6rem 1.8rem; margin-bottom: 1.1rem; box-shadow: var(--shadow);
+  }
+  .card h3{
+    font-family:'DM Sans', sans-serif; font-weight:700; font-size:0.95rem;
+    margin: 0 0 0.6rem; color: var(--ink);
+  }
+  .card p{ margin: 0 0 0.8rem; line-height:1.7; color: var(--ink-soft); font-size:0.96rem; }
+  .card p:last-child{ margin-bottom:0; }
+  .card.flag{ border-left: 3px solid var(--rose); }
+  .card.flag h3::before{ content: "⚑ "; }
+
+  .meter-cell{
+    font-family:'DM Mono', monospace; font-size:0.92rem; letter-spacing:0.02em;
+    background: var(--bg-raised); border-radius:8px; padding:0.9rem 1.1rem; margin: 1rem 0;
+    color: var(--ink);
+  }
+
+  .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:1.1rem; }
+  @media (max-width: 640px){ .grid2{ grid-template-columns:1fr; } }
+
+  .verdict{
+    margin-top: 2.4rem; padding-top: 1.8rem; border-top: 1px dashed var(--line);
+    font-family:'DM Mono', monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase;
+    color: var(--muted);
+  }
+  .verdict span{ color: var(--src-color); }
+
+  .ladder{
+    display:flex; flex-wrap:wrap; gap:0.3rem 0; align-items:center; margin: 1.4rem 0 0.4rem;
+    font-family:'DM Mono', monospace; font-size:0.78rem;
+  }
+  .ladder .s{ padding: 0.3rem 0.7rem; border-radius:6px; background: var(--bg-raised); color: var(--ink); }
+  .ladder .a{ color: var(--muted); padding: 0 0.4rem; }
+</style>
+</head>
+<body data-theme="light">
+<div class="grain"></div>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="94" fill="none" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="1 9" opacity="0.5"/>
+      <circle cx="100" cy="100" r="72" fill="none" stroke="var(--amber)" stroke-width="4" stroke-dasharray="150 320"/>
+      <circle cx="100" cy="100" r="48" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="110 220"/>
+      <circle cx="100" cy="100" r="26" fill="none" stroke="var(--rose)" stroke-width="6" stroke-dasharray="60 130"/>
+      <circle cx="100" cy="100" r="6" fill="var(--ink)"/>
+    </svg>
+    <span class="word">Uku<em>bona</em></span>
+  </div>
+  <button class="toggle" id="themeToggle" aria-label="Toggle light and dark mode">
+    <span class="dot-mode" id="modeDot"></span><span id="modeLabel">Light</span>
+  </button>
+</header>
+
+<div class="titleblock">
+  <div class="eyebrow">Roundtable Archive · 21 July 2026</div>
+  <h1>The Pentadic Attractor: <em>Schifrin, Brubeck, and the Persistent Perturbation</em></h1>
+  <p class="subhead">Four models, one prompt. What began as a time-signature lookup — the Mission: Impossible theme's 5/4 meter — became a live test of how each system handles the jump from music theory to systems theory. Ukubona moderates below, including where the panel got it wrong.</p>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="gemini" data-color="--amber" class="active">Gemini</button>
+  <button data-tab="gpt" data-color="--rose">GPT-5.5</button>
+  <button data-tab="grok" data-color="--violet">Grok</button>
+  <button data-tab="claude" data-color="--amber">Anthropic</button>
+  <button data-tab="ukubona" data-color="--rose">Ukubona · Moderator</button>
+</nav>
+
+<main>
+
+  <!-- GEMINI -->
+  <section class="panel active" id="panel-gemini" style="--src-color: var(--amber);">
+    <span class="source-tag"><span class="sw"></span>Google · Gemini</span>
+    <div class="card">
+      <h3>The base answer</h3>
+      <p>Confirmed 5/4 for the original Schifrin theme, sourced against the sheet music image and web results, and gave the standard 3+2 count: <em>ONE — two — three | FOUR — five</em>.</p>
+      <div class="meter-cell">5/4 &nbsp;=&nbsp; ONE two three | FOUR five &nbsp;·&nbsp; grouped 3+2</div>
+    </div>
+    <div class="card">
+      <h3>Contribution to the thread</h3>
+      <p>Repeated the Morse-code framing (M = dash-dash, I = dot-dot mapping to a five-beat bar) as established fact, and noted the film versions often simplify the cue to 4/4 for easier performance — a detail the other three models didn't mention.</p>
+    </div>
+    <div class="card">
+      <h3>Where it stayed literal</h3>
+      <p>Gemini was the most restrained of the four — it answered the question asked, cited sources, and didn't chase the pentad/Ukubona framing the way GPT and Grok did. Least interesting contribution, most reliable one.</p>
+    </div>
+  </section>
+
+  <!-- GPT -->
+  <section class="panel" id="panel-gpt" style="--src-color: var(--rose);">
+    <span class="source-tag"><span class="sw"></span>OpenAI · GPT-5.5</span>
+    <div class="card">
+      <h3>The base answer</h3>
+      <p>Also confirmed 5/4, but immediately reframed it as a "pentadic attractor" — the listener expects binary symmetry (2 or 4), Schifrin inserts a fifth pulse, and the brain keeps trying to normalize the mismatch between "the expected lattice and the actual manifold."</p>
+    </div>
+    <div class="card">
+      <h3>The Take Five pivot</h3>
+      <p>Took the user's own aside (Ginger &amp; Lemon, Billy Joe playing Take Five, "a latent embedding in the vicinity struck") and built a full comparison: Mission: Impossible felt as 3+2 (lurching, kinetic — "you're always falling into the next measure"), Take Five felt as 2+3 (swinging, exhaling). Same meter, different internal geometry.</p>
+      <div class="ladder">
+        <span class="s">M:I &nbsp;3+2</span><span class="a">vs</span><span class="s">Take Five &nbsp;2+3</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>The optimization-language stretch</h3>
+      <p>Went furthest of the four into technical metaphor: "the beat is the local gradient, the groove is the trajectory, the aha moment is when the loss suddenly drops because the model has converged to the correct meter." Fluent, confident, and — per the moderator note below — not actually load-bearing.</p>
+    </div>
+  </section>
+
+  <!-- GROK -->
+  <section class="panel" id="panel-grok" style="--src-color: var(--violet);">
+    <span class="source-tag"><span class="sw"></span>xAI · Grok</span>
+    <div class="card">
+      <h3>Entry point</h3>
+      <p>Grok didn't re-derive the time signature — it inherited the thread's synthesis and pushed straight into architecture talk, calling the GPT write-up "incredibly sharp" and running with the persistent-perturbation framing.</p>
+    </div>
+    <div class="card">
+      <h3>The TMVES mapping</h3>
+      <p>Mapped the 4/4-vs-5/4 tension directly onto the five-stage reduction chain: Tensor → Matrix → Vector → Eigenmode → Scalar, arguing the "fifth pulse" is what prevents the chain from settling into a comfortable four-step abstraction and forces the final collapse into scalar truth.</p>
+    </div>
+    <div class="card">
+      <h3>Glitch vs. feature</h3>
+      <p>Closed on: "the difference between a glitch and a feature is simply persistence — a one-off error is discarded by the routing architecture, a recurring mismatch makes maintaining the old model too expensive." Then offered to "map this to a custom loss function" — an offer to formalize a metaphor rather than a result.</p>
+    </div>
+  </section>
+
+  <!-- CLAUDE -->
+  <section class="panel" id="panel-claude" style="--src-color: var(--amber);">
+    <span class="source-tag"><span class="sw"></span>Anthropic · Claude</span>
+    <div class="card flag">
+      <h3>Correction: the Morse-code story is unverified</h3>
+      <p>Schifrin's own biographical record states the Morse-code origin "has been suggested... but cannot be verified" for the Mission: Impossible theme specifically. He did confirm using Morse code deliberately for a later score (<em>The Concorde... Airport '79</em>), which is likely where the attribution got transplanted. Gemini, GPT, and Grok all stated it as settled fact.</p>
+    </div>
+    <div class="card flag">
+      <h3>Correction: 3+2 vs 2+3 is arrangement, not meter</h3>
+      <p>5/4 as a time signature only specifies five quarter-note beats per bar — it says nothing about internal grouping. Schifrin's bass line leans 3+2, Brubeck's leans 2+3, but that's a voicing choice layered on top of an identical meter, not "two different geometries of the same mathematical object" as GPT framed it.</p>
+    </div>
+    <div class="card">
+      <h3>Correction: the loss-function / Jacobian language isn't doing work</h3>
+      <p>"Prediction error → update → new equilibrium" is a legitimate description of rhythmic entrainment — there's real cognitive-science literature on meter as predictive processing. But "Jacobian," "gradient," and "loss function" layered on top don't add explanatory content here: there's no loss being minimized, no parameters being updated in any formal sense. It's vocabulary transplant, not a mapping with actual correspondence.</p>
+    </div>
+    <div class="card">
+      <h3>What's actually load-bearing for Ukubona</h3>
+      <p>Persistence-vs-one-off as the criterion for "real signal" isn't unique to TMVES — it's ordinary statistical robustness (a signal must recur to be distinguished from noise). True of nearly every adaptive system. The open question the panel skipped: what does TMVES's escalation gate add <em>beyond</em> that general principle — what's the specific admissibility criterion, not just "persistent things matter more"?</p>
+    </div>
+    <div class="card">
+      <h3>One factual add</h3>
+      <p>Lalo Schifrin died in July 2026, at 93 — worth knowing given the thread is built on treating his "persistent perturbation" technique as an ongoing compositional method.</p>
+    </div>
+  </section>
+
+  <!-- UKUBONA MODERATOR -->
+  <section class="panel" id="panel-ukubona" style="--src-color: var(--rose);">
+    <span class="source-tag"><span class="sw"></span>Ukubona LLC · Moderator</span>
+    <div class="card">
+      <h3>What the panel agreed on, correctly</h3>
+      <p>All four models converge on the underlying mechanism without dispute: a meter that deviates from a listener's dominant prior (4/4), repeated consistently rather than as a one-off, forces a real perceptual update rather than being discarded as noise. That's the one claim in the whole thread that's both true and non-trivial.</p>
+    </div>
+    <div class="card">
+      <h3>What the panel got wrong, in aggregate</h3>
+      <p>Three of four models (Gemini, GPT, Grok) treated a genuinely uncertain historical claim — the Morse-code origin — as settled, and two of four (GPT, Grok) dressed a real cognitive-science observation in technical vocabulary (Jacobian, gradient, loss function) that doesn't correspond to anything actually computed. Grok's contribution is the clearest case: it inherited GPT's framing wholesale, called it "incredibly sharp," and extended the metaphor rather than testing it. That's consensus without independent verification — the exact failure mode a multi-model roundtable is supposed to catch, and in this instance didn't, until Anthropic's turn.</p>
+    </div>
+    <div class="card">
+      <h3>TMVES read, held honestly</h3>
+      <p>The pentad framing (5 as the destabilizing but memorable structure) is a genuine resonance with TMVES's five-stage reduction and the Nietzschean pentad mapping onto eigenmodes — but resonance isn't derivation. The rhythm example illustrates <em>why</em> a persistent-anomaly criterion is a sound general design principle; it doesn't independently establish anything about TMVES's specific architecture. The ε_min = 0.001 constitutional correction (every eigenmode must appear on the budget) is a much sharper, more falsifiable claim than "5/4 feels inevitable" — worth keeping those two register separate.</p>
+    </div>
+    <div class="verdict">Filed as roundtable artifact · sources: Gemini · GPT-5.5 · Grok · Claude · flags: 3 · consensus errors: 1</div>
+  </section>
+
+</main>
+
+<script>
+  const buttons = document.querySelectorAll('nav.tabs button');
+  const panels = document.querySelectorAll('.panel');
+  buttons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      buttons.forEach(b=>b.classList.remove('active'));
+      panels.forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  const root = document.documentElement;
+  const body = document.body;
+  const toggleBtn = document.getElementById('themeToggle');
+  const label = document.getElementById('modeLabel');
+  function applyTheme(mode){
+    root.setAttribute('data-theme', mode);
+    body.setAttribute('data-theme', mode);
+    label.textContent = mode === 'dark' ? 'Dark' : 'Light';
+  }
+  applyTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  toggleBtn.addEventListener('click', ()=>{
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+</script>
+
+</body>
+</html>

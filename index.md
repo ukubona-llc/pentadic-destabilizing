@@ -1,1 +1,0 @@
-# pentadic-destabilizing
